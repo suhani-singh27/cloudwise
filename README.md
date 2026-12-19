@@ -1,382 +1,333 @@
-# CloudWise ☁️
-
+﻿# CloudWise ☁️
 ### Intelligent Cloud Service Recommendation and Cost Optimization Platform
 
-CloudWise is a cloud advisory platform that analyses application workloads, recommends suitable cloud service and deployment models, compares estimated infrastructure costs, and simulates elastic scaling behaviour.
+---
 
-It helps developers and organisations make informed cloud infrastructure decisions using predefined decision rules and transparent cost calculations.
+# 1. Project Overview
+
+**Project Name:** CloudWise
+
+**Student Name:** Suhani Singh
+
+**Roll Number:** 2500320101192
+
+**Problem Chosen:** Problem 2 – Service-Model and Cost Advisor
+
+**Project Summary:** CloudWise recommends suitable cloud services, compares infrastructure costs, and simulates workload scaling.
+
+### About the Project
+
+CloudWise is an intelligent cloud advisory platform that analyses application workloads, recommends suitable cloud service and deployment models, compares estimated infrastructure costs, and simulates elastic scaling behaviour.
+
+It helps developers and organisations make informed cloud infrastructure decisions using predefined decision rules, transparent cost calculations, and workload-based simulations.
+
+### Key Features
+
+- Workload configuration based on users, storage, and data transfer.
+- Cloud service model recommendations: IaaS, PaaS, and SaaS.
+- Deployment model recommendations: Public, Private, and Hybrid Cloud.
+- Monthly infrastructure cost estimation.
+- Comparison of different cloud service models.
+- 24-hour traffic pattern simulation.
+- Elastic scaling simulation with a one-hour scale-up delay.
+- Fixed versus dynamic resource allocation comparison.
+- Scenario saving and comparison.
+- REST API endpoints for estimates and saved scenarios.
 
 ---
 
-## 1. Problem Statement
+# 2. System Parameters
 
-Choosing an appropriate cloud infrastructure is difficult because organisations must consider:
+CloudWise uses the following predefined system parameters.
 
-- Application workload and traffic patterns.
-- Infrastructure and operating system requirements.
-- Data residency and security restrictions.
-- Monthly infrastructure costs.
-- Resource utilisation and scalability.
-- Performance and Service Level Agreement (SLA) requirements.
+| Parameter | Value |
+|---|---:|
+| Target Utilisation | 70% |
+| Minimum Instances | 1 |
+| Scale-Up Delay | 1 hour |
+| Hours per Month | 720 hours |
+| Days per Month | 30 days |
+| On-Premise Amortization Period | 36 months |
 
-CloudWise addresses these challenges through workload analysis, cloud recommendations, cost estimation, and elasticity simulation.
+These parameters are defined in:
 
----
+`config/params.js`
 
-## 2. Key Features
+### CloudWise Rate Card
 
-### Cloud Recommendation Engine
-- Recommends IaaS, PaaS, or SaaS.
-- Recommends Public, Private, or Hybrid Cloud.
-- Provides explanations for every recommendation.
-- Uses predefined decision rules.
+The application uses a predefined fictional ABES Cloud rate card for cost estimation.
 
-### Workload Configuration
-- Configure number of users.
-- Specify storage requirements.
-- Specify monthly data transfer.
-- Enter a 24-hour traffic pattern.
-- Choose predefined College ERP and Food Delivery traffic templates.
-- Configure OS-level control and campus data restrictions.
+| Service | Configuration | Cost |
+|---|---|---:|
+| IaaS Small VM | 2 vCPU, 4 GB RAM, 100 req/s | ₹4/hour |
+| IaaS Medium VM | 4 vCPU, 8 GB RAM, 200 req/s | ₹8/hour |
+| IaaS Large VM | 8 vCPU, 16 GB RAM, 400 req/s | ₹16/hour |
+| PaaS Instance | 150 req/s capacity | ₹6/hour |
+| SaaS | Per user | ₹150/month |
+| On-Premise Server | One-time cost | ₹2,40,000 |
+| On-Premise Maintenance | Monthly power and upkeep | ₹3,000/month |
+| Storage | Per GB/month | ₹2 |
+| Data Transfer | Per GB | ₹5 |
 
-### Monthly Cost Comparison
-Compares five cloud pricing approaches:
+A 40% reserved-instance discount is applied to eligible IaaS configurations.
 
-- On-demand IaaS.
-- Reserved IaaS.
-- PaaS.
-- SaaS.
-- On-premise infrastructure.
+The rate card is defined in:
 
-Displays compute, storage, and data transfer costs separately.
-
-### Elasticity Simulator
-- Calculates required instances for every hour.
-- Simulates automatic scaling.
-- Models a one-hour scale-up delay.
-- Compares dynamic and fixed provisioning.
-- Calculates over-provisioning waste.
-- Estimates money saved through scaling.
-- Identifies SLA breach hours.
-- Displays hourly instance requirements using charts.
-
-### Scenario Management
-- Save workload configurations and estimates.
-- Store scenarios in a cloud database.
-- Generate shareable scenario URLs.
-- Compare two saved scenarios side by side.
-- Identify the cheapest suitable pricing option.
-
-### REST API
-- Generate cloud estimates through an API.
-- Receive recommendation, cost, and scaling results as JSON.
+`config/rateCard.js`
 
 ---
 
-## 3. Technology Stack
+# 3. Technical Architecture
 
-| Technology | Purpose |
-|---|---|
-| Next.js | Application framework and API routes |
-| React | User interface |
-| JavaScript | Application logic |
-| Tailwind CSS | Styling |
-| Recharts | Elasticity visualisation |
-| Neon PostgreSQL | Cloud database |
-| Node.js | JavaScript runtime |
-| Vercel | Deployment platform |
+## System Architecture Diagram
 
----
-
-## 4. System Architecture
+![CloudWise Architecture](public/cloudwise-architecture.png)
 
 ```mermaid
 flowchart TD
-    A[User] --> B[CloudWise Dashboard]
-
+    A[User / Browser] --> B[CloudWise Frontend]
     B --> C[Workload Configuration]
-    C --> D[Estimate API]
+    C --> D[Next.js Estimate API]
 
-    D --> E[Cloud Recommendation Engine]
+    D --> E[Recommendation Engine]
     D --> F[Cost Calculation Engine]
-    D --> G[Elasticity Simulation Engine]
+    D --> G[Elasticity Simulator]
 
-    E --> H[Recommendation Results]
-    F --> I[Monthly Cost Comparison]
-    G --> J[Elasticity Charts and Metrics]
+    E --> H[Estimate Results]
+    F --> H
+    G --> H
 
-    H --> K[Results Dashboard]
-    I --> K
-    J --> K
+    H --> B
 
-    K --> L[Save Scenario API]
-    L --> M[(Neon PostgreSQL)]
+    B --> I[Scenario API]
+    I --> J[(Neon PostgreSQL Database)]
 
-    M --> N[Scenario Detail Page]
-    M --> O[Scenario Comparison Page]
-cloudwise/
-│
-├── app/
-│   ├── api/
-│   │   ├── estimate/
-│   │   │   └── route.js
-│   │   ├── scenarios/
-│   │   │   ├── route.js
-│   │   │   └── [id]/
-│   │   │       └── route.js
-│   │   └── health/
-│   │       └── route.js
-│   │
-│   ├── compare/
-│   │   └── page.js
-│   │
-│   ├── how-we-decide/
-│   │   └── page.js
-│   │
-│   ├── scenario/
-│   │   └── [id]/
-│   │       └── page.js
-│   │
-│   ├── page.js
-│   └── layout.js
-│
-├── components/
-│   └── ElasticityChart.js
-│
-├── config/
-│   ├── params.js
-│   └── rateCard.js
-│
-├── lib/
-│   ├── costs.js
-│   ├── db.js
-│   ├── engine.js
-│   ├── recommend.js
-│   ├── scaling.js
-│   ├── templates.js
-│   └── schema.sql
-│
-├── public/
-├── .env.example
-├── .gitignore
-├── package.json
-└── README.md
-## 5. Cloud Recommendation Methodology
+    J --> K[Scenario Details]
+    J --> L[Scenario Comparison]
+
+    K --> B
+    L --> B
+```
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js, React, JavaScript |
+| Styling | Tailwind CSS |
+| Charts | Recharts |
+| Backend | Next.js API Routes |
+| Database | Neon PostgreSQL |
+| Deployment | Vercel |
+| Version Control | Git and GitHub |
+
+## Infrastructure and Hosting
+
+| Component | Service | Service Model | Where It Runs |
+|---|---|---|---|
+| Frontend | Vercel | PaaS | Vercel Cloud |
+| Backend APIs | Vercel | PaaS | Vercel Cloud |
+| Database | Neon PostgreSQL | PaaS | Neon Cloud |
+| Scenario Storage | PostgreSQL JSONB | Managed database storage | Neon Cloud |
+
+CloudWise uses PostgreSQL JSONB to store saved scenario data. It does not require a separate object storage service.
+
+### Why These Cloud Service Models?
+
+- **Frontend – PaaS:** Vercel provides managed application hosting and deployment without requiring manual server management.
+- **Backend – PaaS:** Next.js API routes run as managed serverless functions on Vercel.
+- **Database – PaaS:** Neon provides a managed PostgreSQL database without requiring manual database server administration.
+
+### Recommendation Methodology
+
 CloudWise uses predefined decision rules.
-Service Model Selection
-Condition    Recommendation
-OS-level control required    IaaS
-No OS-level control and suitable ready-made software available    SaaS
-No OS-level control and no suitable SaaS selected    PaaS
-Decision priority:
-1. Check OS-level control.
-2. If OS control is required, recommend IaaS.
-3. Otherwise, check SaaS suitability.
-4. If suitable SaaS is available, recommend SaaS.
-5. Otherwise, recommend PaaS.
-Deployment Model Selection
-Condition    Recommendation
-Campus data restriction and hybrid deployment requested    Hybrid Cloud
-Campus data restriction without hybrid deployment    Private Cloud
-No campus data restriction    Public Cloud
-These rules are implemented in lib/recommend.js.
-## 6. Cost Calculation Methodology
-CloudWise estimates monthly infrastructure costs using a predefined rate card.
-IaaS Pricing
-Instance    vCPU    RAM    Capacity    Hourly Cost
-Small    2    4 GB    100 req/s    ₹4
-Medium    4    8 GB    200 req/s    ₹8
-Large    8    16 GB    400 req/s    ₹16
-Other Pricing
-Resource    Cost
-Reserved IaaS discount    40%
-PaaS instance    ₹6/hour
-PaaS capacity    150 req/s
-SaaS    ₹150/user/month
-Storage    ₹2/GB/month
-Data transfer out    ₹5/GB
-On-Premise Pricing
-Component    Cost
-Initial server cost    ₹2,40,000
-Amortization period    36 months
-Monthly power and upkeep    ₹3,000
-Monthly capital amortization:
-₹2,40,000 / 36 = ₹6,666.67
 
-Monthly on-premise compute cost:
-₹6,666.67 + ₹3,000 = ₹9,666.67
+**Service Model Selection:**
 
-Monthly Cost Formula
-Monthly Cost =
-Compute Cost + Storage Cost + Transfer Cost
+- **IaaS:** Recommended when the application requires operating system-level control.
+- **SaaS:** Recommended when ready-made software can fulfil the application's requirements.
+- **PaaS:** Recommended when the application needs a managed development and deployment environment.
 
-For IaaS and PaaS, compute costs are estimated using the hourly instance requirements across a representative 24-hour traffic pattern, repeated over 30 days.
+**Deployment Model Selection:**
 
-Reserved IaaS is calculated using peak instance requirements for all 720 monthly hours, with a 40% discount.
+- **Hybrid Cloud:** Recommended when hybrid deployment is required and data must remain on campus.
+- **Private Cloud:** Recommended when data must remain on campus.
+- **Public Cloud:** Recommended for applications without campus data restrictions.
 
-SaaS is calculated using the number of users and monthly subscription cost.
+### Cost Calculation Methodology
 
-On-premise infrastructure uses the amortized server cost and monthly upkeep.
+CloudWise estimates monthly infrastructure costs using:
 
-These are illustrative estimates based on the project's predefined pricing assumptions, not live cloud-provider quotations.
-## 7. Elasticity Simulation Methodology
-CloudWise simulates application scaling using the selected 24-hour traffic pattern.
-System Parameters
-Parameter    Value
-Target utilisation    70%
-Minimum instances    1
-Scale-up delay    1 hour
-Simulation duration    24 hours
-Billing month    30 days
-Required Instance Calculation
-Required Instances =
-max(1, ceil(Requests per Second /
-(Instance Capacity × 0.70)))
+- Compute instance hours.
+- Storage requirements.
+- Outgoing data transfer.
+- Reserved-instance discounts.
+- SaaS per-user pricing.
+- On-premise amortization and maintenance.
 
-For example, if traffic is 150 requests/second and instance capacity is 100 requests/second:
-Required Instances =
-ceil(150 / (100 × 0.70))
+All estimates are calculated using the predefined rate card.
 
-= ceil(2.14)
+### Elasticity Simulation
 
-= 3 instances
+CloudWise simulates a 24-hour traffic pattern and calculates the number of instances required at different traffic levels.
 
-Scaling Behaviour
-- At the beginning of the simulation, one minimum instance is active.
-- Scale-up takes one hour.
-- Scale-down happens immediately.
-- Required instances and active instances are tracked separately.
-Fixed Provisioning
-Fixed provisioning maintains enough instances to handle the peak traffic throughout the day.
-Fixed Instance Hours =
-Peak Instances × 24
+The simulator uses:
 
-Dynamic Provisioning
-Dynamic Instance Hours =
-Sum of Active Instances Across 24 Hours
+- 70% target utilisation.
+- Minimum one active instance.
+- One-hour scale-up delay.
+- Dynamic resource allocation.
+- Fixed versus dynamic infrastructure cost comparison.
 
-Money Saved
-Money Saved =
-Fixed Provisioning Cost - Dynamic Provisioning Cost
+It also identifies possible SLA breaches when incoming traffic exceeds the available simulated capacity.
 
-Over-Provisioning Waste
-Waste Percentage =
-((Fixed Instance Hours - Dynamic Instance Hours)
- / Fixed Instance Hours) × 100
+---
 
-SLA Breach Detection
-An SLA breach is recorded when:
-Traffic > Active Instances × Capacity × 0.70
+# 4. Proof of Zero Cost
 
-The simulator identifies the hours when active capacity cannot meet the expected workload.
+CloudWise was developed and deployed using free-tier cloud services.
 
-The simulation is a simplified model and does not represent a production cloud autoscaling controller.
-## 8. REST API Documentation
-Generate Cloud Estimate
-Endpoint
-POST /api/estimate
+| Service | Plan Used | Purpose |
+|---|---|---|
+| Vercel | Hobby – Free | Frontend hosting, backend APIs, deployment |
+| Neon | Free | PostgreSQL database |
 
-Content-Type
-application/json
+### Cost Declaration
 
-Example Request
-{
-  "users": 100,
-  "storageGB": 50,
-  "dataOutGB": 20,
-  "needsOSControl": false,
-  "dataMustStayOnCampus": false,
-  "canUseOffTheShelfSaaS": false,
-  "needsHybridDeployment": false,
-  "traffic": [
-    5, 3, 2, 2, 3, 5,
-    15, 40, 80, 120, 150, 100,
-    70, 90, 130, 150, 100, 50,
-    25, 15, 10, 8, 6, 5
-  ]
-}
+- Vercel Hobby Free tier was used.
+- Neon Free tier was used.
+- No payment card was entered for these services.
+- No paid plan was started.
+- No paid cloud infrastructure was intentionally provisioned for this project.
 
-The traffic array must contain 24 hourly request-rate values.
-Successful Response
-{
-  "success": true,
-  "result": {
-    "recommendation": {
-      "serviceModel": "PaaS",
-      "serviceReason": "PaaS is recommended because the application needs a managed platform without requiring OS-level control.",
-      "deploymentModel": "Public Cloud",
-      "deploymentReason": "Public Cloud is recommended because there is no campus data-residency restriction."
-    },
-    "costs": {},
-    "scaling": {}
-  }
-}
+The project uses the free-tier services available for development and deployment.
 
-The costs and scaling objects contain the detailed calculated results.
-Error Response
-{
-  "success": false,
-  "error": "Invalid workload data."
-}
+---
 
-Invalid requests return an HTTP 400 response.
-Additional API Endpoints
-Method    Endpoint    Purpose
-POST    /api/estimate    Generate workload estimate
-GET    /api/scenarios    Retrieve saved scenarios
-POST    /api/scenarios    Save a scenario
-GET    /api/scenarios/[id]    Retrieve a scenario by ID
-GET    /api/health    Check API health
-## 9. Installation and Setup
-Prerequisites
+# 5. Scaling to 800 Users
+
+CloudWise is designed to analyse application workloads and simulate infrastructure scaling.
+
+If 800 users access the application simultaneously, the actual performance will depend on the available hosting resources, database capacity, request volume, and platform limits.
+
+### What Could Fail First?
+
+The database may become a bottleneck first if many users simultaneously save or retrieve scenarios.
+
+Other possible bottlenecks include:
+
+- Backend API execution limits.
+- Database connection limits.
+- High concurrent request volume.
+- Frontend and serverless function resource limits.
+
+### How Can Elasticity Help?
+
+CloudWise's simulated elasticity model demonstrates how infrastructure requirements change with workload traffic.
+
+In a production deployment, scaling could be handled through:
+
+1. Serverless functions that scale with incoming requests.
+2. Additional application instances when demand increases.
+3. Database connection pooling.
+4. Database capacity upgrades when required.
+5. Caching frequently accessed data.
+
+The current implementation demonstrates scaling behaviour through simulation. It does not claim to have load-tested or verified 800 simultaneous users on its free-tier deployment.
+
+---
+
+# 6. Setup and API Documentation
+
+## Prerequisites
+
 - Node.js
 - npm
 - Git
-- Neon PostgreSQL account
-Step 1: Clone the Repository
+- A Neon PostgreSQL database
+
+## Local Setup
+
+Clone the repository:
+
+```bash
 git clone https://github.com/suhani-singh27/cloudwise.git
+```
 
+Navigate into the project:
+
+```bash
 cd cloudwise
+```
 
-Step 2: Install Dependencies
+Install dependencies:
+
+```bash
 npm install
+```
 
-Step 3: Configure Environment Variables
-Create a .env.local file in the project root.
+Create a `.env.local` file in the project root.
 
-Add your Neon PostgreSQL connection string:
+Add the following environment variable:
+
+```env
 DATABASE_URL=your_neon_database_connection_string
+```
 
-Never commit .env.local or expose database credentials.
-Step 4: Set Up the Database
-Open your Neon SQL Editor.
+The repository includes `.env.example` containing the required variable name.
 
-Execute the SQL statements from:
-lib/schema.sql
+Configure the Neon PostgreSQL connection string in `.env.local`.
 
-This creates the scenario and scenario comparison tables.
-Step 5: Start the Development Server
+Run the database schema from:
+
+`lib/schema.sql`
+
+Start the development server:
+
+```bash
 npm run dev
+```
 
 Open:
-http://localhost:3000
 
-## 10. Future Improvements
-- Integration with real cloud-provider pricing APIs.
-- AI-powered workload descriptions and recommendations.
-- More advanced autoscaling algorithms.
-- Real-time monitoring and performance metrics.
-- PDF export of cloud recommendation reports.
-- More detailed cost optimisation and break-even analysis.
-- Advanced security and compliance recommendations.
-## 11. Disclaimer
-CloudWise is an educational cloud advisory and simulation project.
+`http://localhost:3000`
 
-Its recommendations and cost estimates are based on predefined rules and illustrative pricing assumptions. Actual cloud infrastructure costs and performance may vary depending on the provider, region, configuration, workload, and applicable pricing policies.
-## 12. Author
-Suhani Singh
+## API Endpoints
 
-B.Tech Computer Science and Engineering
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/estimate` | Generates workload recommendations, cost estimates, and elasticity simulation |
+| GET | `/api/scenarios` | Retrieves saved scenarios |
+| POST | `/api/scenarios` | Saves a new scenario |
+| GET | `/api/scenarios/[id]` | Retrieves a particular saved scenario |
+| GET | `/api/health` | Returns API health information |
+| GET | `/health` | Returns the required deployment health information |
 
-GitHub: https://github.com/suhani-singh27
-CloudWise - Making Cloud Decisions Smarter.
+---
+
+# 7. Important Links
+
+| Resource | Link |
+|---|---|
+| Live Application | https://cloudwise-j19e.vercel.app |
+| Health Endpoint | https://cloudwise-j19e.vercel.app/health |
+| GitHub Repository | https://github.com/suhani-singh27/cloudwise |
+| Demo Video | https://youtube.com/shorts/zv3J8NJ7hlQ?si=pGXm3kgI3ftw-V-X |
+
+---
+
+# 8. Declaration
+
+I hereby declare that CloudWise has been developed as part of the ABES Cloud Computing Hackathon.
+
+The project implementation, testing, and deployment were carried out by me.
+
+AI tools, including ChatGPT, were used for coding guidance, debugging assistance, understanding cloud computing concepts, reviewing application logic, and documentation assistance.
+
+The project logic, configuration, and implementation were reviewed and tested during development.
+
+**Developed by:** Suhani Singh
+
+**Roll Number:** 2500320101192
+
+**Project:** CloudWise
