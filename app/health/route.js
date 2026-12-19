@@ -4,7 +4,7 @@ export async function GET() {
     application: "CloudWise",
     roll_no: "2500320101192",
     problem: "Problem 2 - CloudWise",
-    commit: "d4ea649",
+    commit: process.env.VERCEL_GIT_COMMIT_SHA || "local",
     timestamp: new Date().toISOString(),
   });
 }
